@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Shilpa!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0e0c1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+
+    /* Mobile screen container */
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 850px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Common styles for both images */
+    .page-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #page1 {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    #page2 {
+      opacity: 0;
+      transform: scale(1.05);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Class to display the second page */
+    .show-page2 #page1 {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .show-page2 #page2 {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    /* Invisible clickable area over the "To celebrating this day" button */
+    .celebrate-btn {
+      position: absolute;
+      top: 59%;
+      left: 16%;
+      width: 68%;
+      height: 10%;
+      background: transparent;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      z-index: 10;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Invisible button over "Back to Home" on the second image */
+    .back-btn {
+      position: absolute;
+      top: 84%;
+      left: 30%;
+      width: 40%;
+      height: 6%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-screen" id="container">
+    <!-- First Image -->
+    <img src="page1.png" alt="Birthday Cover" class="page-img" id="page1">
+    <button class="celebrate-btn" onclick="openSurprise()" aria-label="To celebrating this day"></button>
+
+    <!-- Second Image -->
+    <img src="page2.png" alt="Birthday Wish" class="page-img" id="page2">
+    <button class="back-btn" onclick="goBack()" aria-label="Back to Home"></button>
+  </div>
+
+  <script>
+    // Function to generate a boom / party popper sound using Web Audio API
+    function playBoomSound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+      const now = ctx.currentTime;
+
+      // 1. Deep bass (Boom) sound
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(30, now + 0.5);
+
+      oscGain.gain.setValueAtTime(1, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+
+      // 2. Explosion noise burst sound
+      const bufferSize = ctx.sampleRate * 0.6;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1200, now);
+      filter.frequency.exponentialRampToValueAtTime(100, now + 0.6);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.9, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    // Action when clicking the button on the first image
+    function openSurprise() {
+      playBoomSound();
+      document.getElementById('container').classList.add('show-page2');
+    }
+
+    // Action when clicking "Back to Home" on the second image
+    function goBack() {
+      document.getElementById('container').classList.remove('show-page2');
+    }
+  </script>
+
+</body>
+</html>
