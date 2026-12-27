@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy Birthday Shilpa!</title>
   <style>
     * {
@@ -21,7 +22,6 @@
       font-family: sans-serif;
     }
 
-    /* Mobile screen container */
     .phone-screen {
       position: relative;
       width: 100%;
@@ -32,7 +32,6 @@
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
     }
 
-    /* Common styles for both images */
     .page-img {
       position: absolute;
       top: 0;
@@ -43,9 +42,12 @@
       transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
+    /* শুরুতে ১ম পেজ দৃশ্যমান, ২য় পেজ লুকানো */
     #page1 {
       opacity: 1;
+      transform: scale(1);
       z-index: 2;
+      pointer-events: auto;
     }
 
     #page2 {
@@ -55,21 +57,21 @@
       pointer-events: none;
     }
 
-    /* Class to display the second page */
-    .show-page2 #page1 {
+    /* .show-page2 থাকলে ২য় পেজ দৃশ্যমান, ১ম পেজ লুকানো */
+    .phone-screen.show-page2 #page1 {
       opacity: 0;
       transform: scale(0.95);
+      z-index: 1;
       pointer-events: none;
     }
 
-    .show-page2 #page2 {
+    .phone-screen.show-page2 #page2 {
       opacity: 1;
       transform: scale(1);
       z-index: 3;
       pointer-events: auto;
     }
 
-    /* Invisible clickable area over the "To celebrating this day" button */
     .celebrate-btn {
       position: absolute;
       top: 59%;
@@ -84,7 +86,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Invisible button over "Back to Home" on the second image */
     .back-btn {
       position: absolute;
       top: 84%;
@@ -97,79 +98,57 @@
       z-index: 10;
       -webkit-tap-highlight-color: transparent;
     }
+        .phone-screen:not(.show-page2) .back-btn {
+      pointer-events: none;
+    }
+
+    .phone-screen.show-page2 .celebrate-btn {
+      pointer-events: none;
+    }
+
   </style>
 </head>
 <body>
-
   <div class="phone-screen" id="container">
     <!-- First Image -->
-    <img src="Page1.png" alt="Birthday Cover" class="page-img" id="page1">
-    <button class="celebrate-btn" onclick="openSurprise()" aria-label="To celebrating this day"></button>
+    <img src="Page1.png" alt="Birthday Cover" class="page-img" id="page1" />
+    <button type="button" class="celebrate-btn" onclick="openPage2()" aria-label="Celebrate"></button>
 
     <!-- Second Image -->
-    <img src="Page2.png" alt="Birthday Wish" class="page-img" id="page2">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to Home"></button>
+    <img src="Page2.png" alt="Birthday Wish" class="page-img" id="page2" />
+    <button type="button" class="back-btn" onclick="goBack()" aria-label="Back to Home"></button>
   </div>
 
   <script>
-    // Function to generate a boom / party popper sound using Web Audio API
     function playBoomSound() {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
       const ctx = new AudioContext();
       const now = ctx.currentTime;
 
-      // 1. Deep bass (Boom) sound
       const osc = ctx.createOscillator();
       const oscGain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(160, now);
-      osc.frequency.exponentialRampToValueAtTime(30, now + 0.5);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
 
-      oscGain.gain.setValueAtTime(1, now);
-      oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      oscGain.gain.setValueAtTime(0.4, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
 
       osc.connect(oscGain);
       oscGain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.5);
-
-      // 2. Explosion noise burst sound
-      const bufferSize = ctx.sampleRate * 0.6;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1200, now);
-      filter.frequency.exponentialRampToValueAtTime(100, now + 0.6);
-
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.9, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-
-      noise.connect(filter);
-      filter.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
-      noise.start(now);
+      osc.stop(now + 0.4);
     }
 
-    // Action when clicking the button on the first image
-    function openSurprise() {
+    function openPage2() {
       playBoomSound();
       document.getElementById('container').classList.add('show-page2');
     }
 
-    // Action when clicking "Back to Home" on the second image
     function goBack() {
       document.getElementById('container').classList.remove('show-page2');
     }
   </script>
-
 </body>
 </html>
